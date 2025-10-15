@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LegalPro - Professional Legal Services</title>
+    <link rel="icon" href="favicon.ico" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- <style>
+        /* Home Page Styles */
+        :root {
+            --primary-bg: #0E8C8C;
+            --secondary-color: #2E2E2E;
+            --text-color: #ffffff;
+            --accent-teal: #0fb8b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Home Page Container */
+        .home-container {
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, var(--primary-bg) 0%, #0a6b6b 100%);
+        }
+
+        /* Faded Law Background Image */
+        .law-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(14, 140, 140, 0.8), rgba(46, 46, 46, 0.7)),
+                url('https://images.unsplash.com/photo-1589829545856-d10d557cf95f?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            z-index: 1;
+        }
+
+        /* Animated Overlay Elements */
+        .law-background::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs><radialGradient id="a" cx="50%" cy="50%"><stop offset="0%" stop-color="rgba(255,255,255,0.1)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></radialGradient></defs><circle cx="200" cy="200" r="80" fill="url(%23a)"><animate attributeName="cx" values="200;800;200" dur="25s" repeatCount="indefinite"/></circle><circle cx="800" cy="400" r="120" fill="url(%23a)"><animate attributeName="cy" values="400;100;400" dur="20s" repeatCount="indefinite"/></circle><circle cx="500" cy="700" r="60" fill="url(%23a)"><animate attributeName="r" values="60;100;60" dur="15s" repeatCount="indefinite"/></circle></svg>');
+            opacity: 0.4;
+            animation: float 30s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(180deg); }
+        }
+
+        /* Content Container */
+        .home-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            color: var(--text-color);
+            max-width: 800px;
+            padding: 2rem;
+        }
+
+        /* Brand Title */
+        .home-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--text-color) 0%, var(--accent-teal) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes titleGlow {
+            from { text-shadow: 0 0 20px rgba(255, 255, 255, 0.3); }
+            to { text-shadow: 0 0 30px rgba(15, 184, 184, 0.5); }
+        }
+
+        /* Tagline */
+        .home-tagline {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .home-description {
+            font-size: 1.1rem;
+            margin-bottom: 3rem;
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+
+        /* Sign Up Button */
+        .signup-btn {
+            background: linear-gradient(135deg, var(--primary-bg) 0%, var(--accent-teal) 100%);
+            border: none;
+            border-radius: 50px;
+            padding: 18px 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-color);
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 25px rgba(14, 140, 140, 0.4);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 8px 25px rgba(14, 140, 140, 0.4); }
+            50% { box-shadow: 0 8px 35px rgba(14, 140, 140, 0.6); }
+            100% { box-shadow: 0 8px 25px rgba(14, 140, 140, 0.4); }
+        }
+
+        .signup-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s;
+        }
+
+        .signup-btn:hover::before {
+            left: 100%;
+        }
+
+        .signup-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(14, 140, 140, 0.7);
+            color: var(--text-color);
+            text-decoration: none;
+        }
+
+        /* Legal Icons Decoration */
+        .legal-icons {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 2;
+            opacity: 0.1;
+        }
+
+        .legal-icon {
+            position: absolute;
+            font-size: 3rem;
+            color: var(--text-color);
+            animation: floatIcon 8s ease-in-out infinite;
+        }
+
+        .legal-icon:nth-child(1) {
+            top: 10%;
+            left: 15%;
+            animation-delay: 0s;
+        }
+
+        .legal-icon:nth-child(2) {
+            top: 20%;
+            right: 20%;
+            animation-delay: 2s;
+        }
+
+        .legal-icon:nth-child(3) {
+            bottom: 30%;
+            left: 10%;
+            animation-delay: 4s;
+        }
+
+        .legal-icon:nth-child(4) {
+            bottom: 15%;
+            right: 15%;
+            animation-delay: 6s;
+        }
+
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .home-title {
+                font-size: 2.5rem;
+            }
+            
+            .home-tagline {
+                font-size: 1.2rem;
+            }
+            
+            .home-description {
+                font-size: 1rem;
+                margin-bottom: 2rem;
+            }
+            
+            .signup-btn {
+                padding: 15px 40px;
+                font-size: 1.1rem;
+            }
+            
+            .home-content {
+                padding: 1rem;
+            }
+        }
+
+        /* Hide React App Initially */
+        #root {
+            display: none;
+        }
+
+        /* Show React App */
+        #root.show-app {
+            display: block;
+        }
+
+        /* Hide Home Page */
+        .home-container.hide-home {
+            display: none;
+        }
+    </style> -->
+</head>
+<body>
+    <!-- Home Page -->
+    <!-- <div class="home-container" id="homePage"> -->
+        <!-- Faded Law Background -->
+        <!-- <div class="law-background"></div> -->
+        
+        <!-- Floating Legal Icons -->
+        <!-- <div class="legal-icons">
+            <i class="fas fa-balance-scale legal-icon"></i>
+            <i class="fas fa-gavel legal-icon"></i>
+            <i class="fas fa-university legal-icon"></i>
+            <i class="fas fa-briefcase legal-icon"></i>
+        </div> -->
+        
+        <!-- Main Content -->
+        <!-- <div class="home-content">
+            <h1 class="home-title">
+                <i class="fas fa-balance-scale me-3"></i>
+                LegalPro
+            </h1>
+            <p class="home-tagline">Professional Legal Services</p>
+            <p class="home-description">
+                Trusted by legal professionals worldwide. Manage your practice, 
+                organize your clients, and deliver exceptional legal services 
+                with our comprehensive platform designed specifically for lawyers.
+            </p>
+            <button class="signup-btn" id="signupBtn">
+                <i class="fas fa-user-plus me-3"></i>
+                Join LegalPro Today
+                <i class="fas fa-arrow-right ms-3"></i>
+            </button>
+        </div>
+    </div> -->
+
+    <!-- React App Container -->
+    <div id="root"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    
+    <script>
+        // Handle Sign Up Button Click
+        // document.getElementById('signupBtn').addEventListener('click', function() {
+            // Hide home page
+            // document.getElementById('homePage').classList.add('hide-home');
+            
+            // Show React app
+            // document.getElementById('root').classList.add('show-app');
+            
+            // Set authentication flag to skip login and go directly to profile
+            // localStorage.setItem('isAuthenticated', 'true');
+            // localStorage.setItem('skipLogin', 'true');
+            
+            // Initialize React app if not already done
+            // if (!window.ReactAppInitialized) {
+                // The React app will automatically load and check authentication status
+        //         window.ReactAppInitialized = true;
+        //     }
+        // });
+        
+        // Check if user is returning from React app
+        // if (localStorage.getItem('showHomePage') === 'false') {
+        //     document.getElementById('homePage').style.display = 'none';
+        //     document.getElementById('root').classList.add('show-app');
+        // }
+    </script>
+</body>
+</html>
