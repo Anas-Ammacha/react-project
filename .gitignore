@@ -1,0 +1,7 @@
+node_modules/
+build/
+.env
+
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
