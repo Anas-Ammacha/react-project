@@ -1,115 +1,115 @@
 import React, { useState } from 'react';
 import { Container, Row, Col, Card, Form, Button, Alert, Navbar, Nav } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
-import arabicTranslations from '../translations/arabic';
+import { FaBalanceScale, FaArrowLeft, FaInfoCircle, FaUniversity, FaHashtag, FaCalendarAlt, FaCalendarPlus, FaStickyNote, FaSave, FaTimes } from 'react-icons/fa';
 
 const AddSession = () => {
   const navigate = useNavigate();
-  const t = arabicTranslations;
   
+  const [sessionData, setSessionData] = useState({
+    caseReference: '',
+    sessionTitle: '',
+    sessionDate: '',
+    courtName: '',
+    courtroom: '',
+    sessionResult: '',
+    judgeComments: '',
+    lawyerNotes: '',
+    postponedToDate: '',
+    postponementReason: ''
+  });
+
   const [showAlert, setShowAlert] = useState(false);
   const [alertMessage, setAlertMessage] = useState('');
   const [alertType, setAlertType] = useState('success');
-  
-  const [sessionData, setSessionData] = useState({
-    court: '',
-    baseNumber: '',
-    previousSession: '',
-    client: '',
-    opponent: '',
-    postponementReason: '',
-    nextSession: '',
-    sessionTime: '',
-    notes: ''
-  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Court options
-  const courtOptions = [
+  const courts = [
     'المحكمة العامة بالرياض',
     'محكمة الأحوال الشخصية',
     'المحكمة التجارية',
     'المحكمة الجزائية',
-    'المحكمة العمالية',
-    'محكمة التنفيذ',
     'المحكمة الإدارية',
     'محكمة الاستئناف'
   ];
 
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setSessionData(prev => ({
-      ...prev,
-      [name]: value
-    }));
+    setSessionData(prev => ({ ...prev, [name]: value }));
   };
 
-  const validateForm = () => {
-    const required = ['court', 'baseNumber', 'client', 'nextSession'];
-    const missing = required.filter(field => !sessionData[field].trim());
-    
-    if (missing.length > 0) {
-      setAlertMessage('يرجى ملء جميع الحقول المطلوبة');
-      setAlertType('danger');
-      setShowAlert(true);
-      return false;
-    }
-
-    return true;
-  };
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    if (validateForm()) {
-      // Generate session ID
-      const sessionId = 'CS' + String(Date.now()).slice(-6);
+    setShowAlert(false);
+    setIsSubmitting(true);
+
+    try {
+      const token = localStorage.getItem('token');
       
-      // Simulate saving session data
-      const newSession = {
-        ...sessionData,
-        id: sessionId,
-        dateAdded: new Date().toISOString()
+      const payload = {
+        caseReference: sessionData.caseReference,
+        sessionTitle: sessionData.sessionTitle,
+        sessionDate: new Date(sessionData.sessionDate).toISOString(),
+        courtName: sessionData.courtName || null,
+        courtroom: sessionData.courtroom ? parseInt(sessionData.courtroom) : null,
+        sessionResult: sessionData.sessionResult || null,
+        judgeComments: sessionData.judgeComments || null,
+        lawyerNotes: sessionData.lawyerNotes || null,
+        postponedToDate: sessionData.postponedToDate ? new Date(sessionData.postponedToDate).toISOString() : null,
+        postponementReason: sessionData.postponementReason || null
       };
 
-      // Show success message
-      setAlertMessage(`تم إضافة الجلسة بنجاح برقم: ${sessionId}`);
+      const response = await fetch('https://localhost:7021/api/CourtSessios', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        let errorMessage = 'فشل في إضافة الجلسة';
+        try {
+          const errorData = await response.json();
+          if (errorData.errors) {
+            errorMessage = Object.values(errorData.errors).flat().join(', ');
+          } else if (errorData.title) {
+            errorMessage = errorData.title;
+          }
+        } catch {
+          const textError = await response.text();
+          if (textError) errorMessage = textError;
+        }
+        throw new Error(errorMessage);
+      }
+
+      setAlertMessage('تم إضافة الجلسة بنجاح');
       setAlertType('success');
       setShowAlert(true);
 
-      // Reset form after 2 seconds and navigate back
       setTimeout(() => {
         navigate('/calendar');
       }, 2000);
+    } catch (error) {
+      setAlertMessage(error.message || 'حدث خطأ أثناء إضافة الجلسة');
+      setAlertType('danger');
+      setShowAlert(true);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const handleCancel = () => {
-    navigate('/calendar');
-  };
-
-  const resetForm = () => {
-    setSessionData({
-      court: '',
-      baseNumber: '',
-      previousSession: '',
-      client: '',
-      opponent: '',
-      postponementReason: '',
-      nextSession: '',
-      sessionTime: '',
-      notes: ''
-    });
-    setShowAlert(false);
-  };
+  const handleBackToCalendar = () => navigate('/calendar');
 
   return (
     <div className="rtl-arabic arabic-text">
-      {/* Navigation Bar */}
       <Navbar className="navbar-custom" expand="lg" fixed="top">
         <Container>
-          <Navbar.Brand className="navbar-brand-custom">
-            <i className="fas fa-balance-scale me-2"></i>
-            {t.appName}
+          <Navbar.Brand className="navbar-brand-custom d-flex align-items-center">
+            <FaBalanceScale className="me-2" />
+            موازين
           </Navbar.Brand>
           <Navbar.Toggle aria-controls="basic-navbar-nav" />
           <Navbar.Collapse id="basic-navbar-nav">
@@ -117,9 +117,9 @@ const AddSession = () => {
               <Button 
                 variant="outline-light" 
                 size="sm"
-                onClick={handleCancel}
+                onClick={handleBackToCalendar}
               >
-                <i className="fas fa-arrow-left me-2"></i>
+                <FaArrowLeft />
                 العودة إلى التقويم
               </Button>
             </Nav>
@@ -130,247 +130,228 @@ const AddSession = () => {
       <Container className="pt-5 mt-4 pb-5">
         <div className="text-center mb-5" data-aos="fade-down">
           <h2 className="brand-title">
-            <i className="fas fa-plus-circle me-3"></i>
+            <FaCalendarPlus className="me-2" />
             إضافة جلسة جديدة
           </h2>
           <p className="lead text-light opacity-75">
-            إدخال معلومات الجلسة الجديدة
+            أدخل تفاصيل الجلسة الجديدة في النموذج أدناه
           </p>
         </div>
 
         {showAlert && (
           <Alert 
             variant={alertType} 
-            className="mb-4" 
-            data-aos="fade-in"
-            dismissible 
+            className="mb-4"
             onClose={() => setShowAlert(false)}
+            dismissible
           >
-            <i className="fas fa-info-circle me-2"></i>
             {alertMessage}
           </Alert>
         )}
 
-        <Card className="glass-card" data-aos="fade-up">
-          <Card.Body className="p-4">
-            <Form onSubmit={handleSubmit}>
-              {/* Court Information Section */}
-              <div className="mb-5">
-                <h4 className="mb-4">
-                  <i className="fas fa-university me-2 text-primary"></i>
-                  معلومات المحكمة والقضية
-                </h4>
-                
-                <Row>
-                  <Col md={6} className="mb-3">
-                    <Form.Group>
-                      <Form.Label className="text-light">
-                        <i className="fas fa-university me-2"></i>{t.dashboard.court} *
+        <Row className="justify-content-center">
+          <Col lg={10}>
+            <Card className="glass-card" data-aos="fade-up">
+              <Card.Body className="p-4">
+                <Form onSubmit={handleSubmit}>
+                  <Row>
+                    <Col md={6} className="mb-3">
+                      <Form.Label className="form-label">
+                        <FaHashtag className="me-2" />
+                        رقم القضية *
+                      </Form.Label>
+                      <Form.Control
+                        type="text"
+                        name="caseReference"
+                        value={sessionData.caseReference}
+                        onChange={handleInputChange}
+                        className="form-control-custom"
+                        placeholder="مثال: أس/12345/2024"
+                        required
+                        disabled={isSubmitting}
+                      />
+                    </Col>
+
+                    <Col md={6} className="mb-3">
+                      <Form.Label className="form-label">
+                        <FaInfoCircle className="me-2" />
+                        عنوان الجلسة *
+                      </Form.Label>
+                      <Form.Control
+                        type="text"
+                        name="sessionTitle"
+                        value={sessionData.sessionTitle}
+                        onChange={handleInputChange}
+                        className="form-control-custom"
+                        placeholder="أدخل عنوان الجلسة"
+                        required
+                        disabled={isSubmitting}
+                      />
+                    </Col>
+                  </Row>
+
+                  <Row>
+                    <Col md={6} className="mb-3">
+                      <Form.Label className="form-label">
+                        <FaCalendarAlt className="me-2" />
+                        تاريخ الجلسة *
+                      </Form.Label>
+                      <Form.Control
+                        type="datetime-local"
+                        name="sessionDate"
+                        value={sessionData.sessionDate}
+                        onChange={handleInputChange}
+                        className="form-control-custom"
+                        required
+                        disabled={isSubmitting}
+                      />
+                    </Col>
+
+                    <Col md={6} className="mb-3">
+                      <Form.Label className="form-label">
+                        <FaUniversity className="me-2" />
+                        اسم المحكمة
                       </Form.Label>
                       <Form.Select
-                        name="court"
-                        value={sessionData.court}
+                        name="courtName"
+                        value={sessionData.courtName}
                         onChange={handleInputChange}
                         className="form-control-custom"
-                        required
+                        disabled={isSubmitting}
                       >
                         <option value="">اختر المحكمة</option>
-                        {courtOptions.map(court => (
-                          <option key={court} value={court}>{court}</option>
+                        {courts.map((court, index) => (
+                          <option key={index} value={court}>{court}</option>
                         ))}
                       </Form.Select>
-                    </Form.Group>
-                  </Col>
-                  <Col md={6} className="mb-3">
-                    <Form.Group>
-                      <Form.Label className="text-light">
-                        <i className="fas fa-hashtag me-2"></i>{t.dashboard.baseNumber} *
+                    </Col>
+                  </Row>
+
+                  <Row>
+                    <Col md={6} className="mb-3">
+                      <Form.Label className="form-label">
+                        رقم القاعة
+                      </Form.Label>
+                      <Form.Control
+                        type="number"
+                        name="courtroom"
+                        value={sessionData.courtroom}
+                        onChange={handleInputChange}
+                        className="form-control-custom"
+                        placeholder="أدخل رقم القاعة"
+                        disabled={isSubmitting}
+                      />
+                    </Col>
+
+                    <Col md={6} className="mb-3">
+                      <Form.Label className="form-label">
+                        نتيجة الجلسة
                       </Form.Label>
                       <Form.Control
                         type="text"
-                        name="baseNumber"
-                        value={sessionData.baseNumber}
+                        name="sessionResult"
+                        value={sessionData.sessionResult}
                         onChange={handleInputChange}
                         className="form-control-custom"
-                        placeholder="أدخل رقم الأساس"
-                        required
+                        placeholder="أدخل نتيجة الجلسة"
+                        disabled={isSubmitting}
                       />
-                    </Form.Group>
-                  </Col>
-                </Row>
+                    </Col>
+                  </Row>
 
-                <Row>
-                  <Col md={6} className="mb-3">
-                    <Form.Group>
-                      <Form.Label className="text-light">
-                        <i className="fas fa-calendar-minus me-2"></i>{t.dashboard.previousSession}
+                  <Row>
+                    <Col md={6} className="mb-3">
+                      <Form.Label className="form-label">
+                        <FaCalendarPlus className="me-2" />
+                        تاريخ الجلسة المؤجلة
                       </Form.Label>
                       <Form.Control
-                        type="date"
-                        name="previousSession"
-                        value={sessionData.previousSession}
+                        type="datetime-local"
+                        name="postponedToDate"
+                        value={sessionData.postponedToDate}
                         onChange={handleInputChange}
                         className="form-control-custom"
+                        disabled={isSubmitting}
                       />
-                    </Form.Group>
-                  </Col>
-                  <Col md={6} className="mb-3">
-                    <Form.Group>
-                      <Form.Label className="text-light">
-                        <i className="fas fa-calendar-plus me-2"></i>{t.dashboard.nextSession} *
-                      </Form.Label>
-                      <Form.Control
-                        type="date"
-                        name="nextSession"
-                        value={sessionData.nextSession}
-                        onChange={handleInputChange}
-                        className="form-control-custom"
-                        required
-                      />
-                    </Form.Group>
-                  </Col>
-                </Row>
+                    </Col>
 
-                <Row>
-                  <Col md={12} className="mb-3">
-                    <Form.Group>
-                      <Form.Label className="text-light">
-                        <i className="fas fa-clock me-2"></i>وقت الجلسة
-                      </Form.Label>
-                      <Form.Control
-                        type="time"
-                        name="sessionTime"
-                        value={sessionData.sessionTime}
-                        onChange={handleInputChange}
-                        className="form-control-custom"
-                      />
-                    </Form.Group>
-                  </Col>
-                </Row>
-              </div>
-
-              {/* Parties Information Section */}
-              <div className="mb-5">
-                <h4 className="mb-4">
-                  <i className="fas fa-users me-2 text-primary"></i>
-                  معلومات الأطراف
-                </h4>
-                
-                <Row>
-                  <Col md={6} className="mb-3">
-                    <Form.Group>
-                      <Form.Label className="text-light">
-                        <i className="fas fa-user-tie me-2"></i>{t.dashboard.client} *
+                    <Col md={6} className="mb-3">
+                      <Form.Label className="form-label">
+                        سبب التأجيل
                       </Form.Label>
                       <Form.Control
                         type="text"
-                        name="client"
-                        value={sessionData.client}
-                        onChange={handleInputChange}
-                        className="form-control-custom"
-                        placeholder="اسم الموكل"
-                        required
-                      />
-                    </Form.Group>
-                  </Col>
-                  <Col md={6} className="mb-3">
-                    <Form.Group>
-                      <Form.Label className="text-light">
-                        <i className="fas fa-user-times me-2"></i>{t.dashboard.opponent}
-                      </Form.Label>
-                      <Form.Control
-                        type="text"
-                        name="opponent"
-                        value={sessionData.opponent}
-                        onChange={handleInputChange}
-                        className="form-control-custom"
-                        placeholder="اسم الخصم"
-                      />
-                    </Form.Group>
-                  </Col>
-                </Row>
-
-                <Row>
-                  <Col md={12} className="mb-3">
-                    <Form.Group>
-                      <Form.Label className="text-light">
-                        <i className="fas fa-exclamation-triangle me-2"></i>{t.dashboard.postponementReason}
-                      </Form.Label>
-                      <Form.Control
-                        as="textarea"
-                        rows={3}
                         name="postponementReason"
                         value={sessionData.postponementReason}
                         onChange={handleInputChange}
                         className="form-control-custom"
-                        placeholder="سبب التأجيل (إن وجد)"
+                        placeholder="أدخل سبب التأجيل"
+                        disabled={isSubmitting}
                       />
-                    </Form.Group>
-                  </Col>
-                </Row>
-              </div>
+                    </Col>
+                  </Row>
 
-              {/* Additional Notes Section */}
-              <div className="mb-5">
-                <h4 className="mb-4">
-                  <i className="fas fa-sticky-note me-2 text-primary"></i>
-                  ملاحظات إضافية
-                </h4>
-                
-                <Row>
-                  <Col md={12} className="mb-3">
-                    <Form.Group>
-                      <Form.Label className="text-light">
-                        <i className="fas fa-file-alt me-2"></i>ملاحظات الجلسة
+                  <Row>
+                    <Col md={12} className="mb-3">
+                      <Form.Label className="form-label">
+                        تعليقات القاضي
                       </Form.Label>
                       <Form.Control
                         as="textarea"
-                        rows={4}
-                        name="notes"
-                        value={sessionData.notes}
+                        name="judgeComments"
+                        value={sessionData.judgeComments}
                         onChange={handleInputChange}
                         className="form-control-custom"
-                        placeholder="أي ملاحظات أو تفاصيل إضافية للجلسة..."
+                        rows={3}
+                        placeholder="أدخل تعليقات القاضي"
+                        disabled={isSubmitting}
                       />
-                    </Form.Group>
-                  </Col>
-                </Row>
-              </div>
+                    </Col>
+                  </Row>
 
-              {/* Action Buttons */}
-              <div className="d-flex justify-content-between align-items-center">
-                <Button 
-                  variant="secondary" 
-                  onClick={handleCancel}
-                  className="btn-secondary-custom"
-                >
-                  <i className="fas fa-times me-2"></i>
-                  إلغاء
-                </Button>
-                
-                <div>
-                  <Button 
-                    type="button"
-                    variant="outline-light"
-                    className="me-3"
-                    onClick={resetForm}
-                  >
-                    <i className="fas fa-redo me-2"></i>
-                    إعادة تعيين
-                  </Button>
-                  
-                  <Button 
-                    type="submit" 
-                    className="btn-primary-custom pulse-effect"
-                  >
-                    <i className="fas fa-save me-2"></i>
-                    حفظ الجلسة
-                  </Button>
-                </div>
-              </div>
-            </Form>
-          </Card.Body>
-        </Card>
+                  <Row>
+                    <Col md={12} className="mb-4">
+                      <Form.Label className="form-label">
+                        <FaStickyNote className="me-2" />
+                        ملاحظات المحامي
+                      </Form.Label>
+                      <Form.Control
+                        as="textarea"
+                        name="lawyerNotes"
+                        value={sessionData.lawyerNotes}
+                        onChange={handleInputChange}
+                        className="form-control-custom"
+                        rows={3}
+                        placeholder="أدخل ملاحظات المحامي"
+                        disabled={isSubmitting}
+                      />
+                    </Col>
+                  </Row>
+
+                  <div className="d-flex justify-content-between gap-3">
+                    <Button 
+                      variant="secondary" 
+                      onClick={handleBackToCalendar}
+                      className="btn-secondary-custom d-flex align-items-center"
+                      disabled={isSubmitting}
+                    >
+                      <FaTimes className="me-2" />
+                      إلغاء
+                    </Button>
+                    <Button 
+                      type="submit"
+                      className="btn-primary-custom d-flex align-items-center"
+                      disabled={isSubmitting}
+                    >
+                      <FaSave className="me-2" />
+                      {isSubmitting ? 'جاري الحفظ...' : 'حفظ الجلسة'}
+                    </Button>
+                  </div>
+                </Form>
+              </Card.Body>
+            </Card>
+          </Col>
+        </Row>
       </Container>
     </div>
   );

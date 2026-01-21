@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام توزيع الورثة الإسلامي - النسخة الكاملة</title>
+    <style>
+        /* Basic styling */
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4c6ef5 0%, #3b5bdb 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        
+        .header p {
+            margin: 8px 0 0;
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .content {
+            padding: 25px;
+        }
+        
+        .status {
+            background: #d3f9d8;
+            color: #2b8a3e;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            text-align: center;
+        }
+        
+        .status.error {
+            background: #ffe3e3;
+            color: #c92a2a;
+        }
+        
+        .question-box {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-right: 5px solid #4c6ef5;
+        }
+        
+        .question-counter {
+            color: #868e96;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        .question-text {
+            font-size: 22px;
+            margin-bottom: 25px;
+            color: #2d3436;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .option-btn {
+            padding: 15px 20px;
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 17px;
+            cursor: pointer;
+            text-align: right;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        
+        .option-btn:hover {
+            border-color: #4c6ef5;
+            background: #f8f9ff;
+            transform: translateX(-5px);
+        }
+        
+        .option-btn.selected {
+            background: #4c6ef5;
+            color: white;
+            border-color: #4c6ef5;
+            box-shadow: 0 4px 12px rgba(76, 110, 245, 0.3);
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: space-between;
+            padding-top: 20px;
+            border-top: 2px solid #e9ecef;
+        }
+        
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: #4c6ef5;
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background: #3b5bdb;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 110, 245, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #e9ecef;
+            color: #495057;
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            background: #dee2e6;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .progress-container {
+            margin: 20px 0;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #f1f3f5;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #51cf66, #40c057);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .results-box {
+            display: none;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .result-item {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border-right: 4px solid #51cf66;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .result-item h3 {
+            margin: 0 0 10px 0;
+            color: #2d3436;
+            font-size: 18px;
+        }
+        
+        .result-item p {
+            margin: 0;
+            color: #495057;
+            line-height: 1.6;
+            font-size: 16px;
+        }
+        
+        .error-box {
+            background: #fff5f5;
+            color: #e03131;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-right: 4px solid #e03131;
+            display: none;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 50px;
+            display: none;
+        }
+        
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #4c6ef5;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .answers-summary {
+            background: #e7f5ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .answers-summary h3 {
+            margin-top: 0;
+            color: #1864ab;
+            font-size: 18px;
+        }
+        
+        .answers-summary ul {
+            list-style: none;
+            padding: 0;
+            margin: 10px 0 0 0;
+        }
+        
+        .answers-summary li {
+            padding: 10px 0;
+            border-bottom: 1px solid #d0ebff;
+        }
+        
+        .answers-summary li:last-child {
+            border-bottom: none;
+        }
+        
+        .quick-test {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 2px solid #e9ecef;
+            text-align: center;
+        }
+        
+        .quick-test h3 {
+            margin-bottom: 15px;
+            color: #495057;
+        }
+        
+        .quick-test-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .quick-btn {
+            padding: 10px 20px;
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .quick-btn:hover {
+            background: #e9ecef;
+            border-color: #4c6ef5;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 10px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .question-text {
+                font-size: 20px;
+            }
+            
+            .option-btn {
+                padding: 12px 16px;
+                font-size: 16px;
+            }
+            
+            .btn {
+                padding: 12px 20px;
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>نظام توزيع الورثة الإسلامي</h1>
+            <p>نظام خبير لتوزيع الميراث وفق الشريعة الإسلامية</p>
+        </div>
+        
+        <div class="content">
+            <div class="status" id="status">✅ جاهز - السيرفر يعمل على http://127.0.0.1:8000</div>
+            
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="question-counter" id="questionCounter">السؤال 1 من <span id="totalQuestions">1</span></div>
+            </div>
+            
+            <!-- Question Section -->
+            <div class="question-box" id="questionBox">
+                <div class="question-text" id="questionText">هل المتوفى مسلم؟</div>
+                
+                <div class="options" id="optionsContainer">
+                    <!-- Options will be added by JavaScript -->
+                </div>
+                
+                <div class="buttons">
+                    <button class="btn btn-secondary" id="prevBtn" onclick="prevQuestion()" disabled>← السابق</button>
+                    <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>التالي →</button>
+                </div>
+            </div>
+            
+            <!-- Loading Section -->
+            <div class="loading" id="loadingBox">
+                <div class="loader"></div>
+                <p>جاري تحليل الإجابات وإرسالها إلى السيرفر...</p>
+            </div>
+            
+            <!-- Error Section -->
+            <div class="error-box" id="errorBox"></div>
+            
+            <!-- Results Section -->
+            <div class="results-box" id="resultsBox">
+                <h2 style="margin-top: 0; text-align: center; color: #2d3436;">نتائج التوزيع</h2>
+                
+                <div class="answers-summary" id="answersSummary">
+                    <h3>إجاباتك:</h3>
+                    <ul id="answersList">
+                        <!-- Answers will be added here -->
+                    </ul>
+                </div>
+                
+                <div id="resultsList">
+                    <!-- Results will be added here -->
+                </div>
+                
+                <div class="buttons">
+                    <button class="btn btn-secondary" onclick="restart()">بدء اختبار جديد</button>
+                    <button class="btn btn-primary" onclick="window.print()">طباعة النتائج</button>
+                </div>
+            </div>
+            
+            <!-- Quick Test Section -->
+            <div class="quick-test">
+                <h3>اختبارات سريعة:</h3>
+                <div class="quick-test-buttons">
+                    <button class="quick-btn" onclick="testMaleNoChildrenNoSiblings()">ذكر بدون أولاد ولا إخوة</button>
+                    <button class="quick-btn" onclick="testMaleNoChildrenWithSiblings()">ذكر بدون أولاد مع إخوة</button>
+                    <button class="quick-btn" onclick="testFemaleNoChildrenNoSiblings()">أنثى بدون أولاد ولا إخوة</button>
+                    <button class="quick-btn" onclick="testFemaleNoChildrenWithSiblings()">أنثى بدون أولاد مع إخوة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== API CONFIGURATION ==========
+        const API_URL = 'http://127.0.0.1:8000/diagnose/';
+        
+        // ========== QUESTIONS DATA (EXACT COPY FROM TKINTER) ==========
+        const questions = [
+            // السؤال 1: الدين الرئيسي
+            {
+                'id': 'deceased_religion',
+                'text': "هل المتوفى مسلم؟",
+                'options': [
+                    { 'text': "نعم", 'value': "نعم" },
+                    { 'text': "لا", 'value': "لا" }
+                ],
+                'next_question': 'branch_on_religion'
+            },
+            // السؤال لـ لا: sub_religion
+            {
+                'id': 'sub_religion',
+                'text': "هل هو درزي أم مسيحي؟",
+                'options': [
+                    { 'text': "درزي", 'value': "درزي" },
+                    { 'text': "مسيحي", 'value': "مسيحي" }
+                ],
+                'next_question': 'branch_on_sub_religion'
+            },
+            // السؤال لـ نعم أو درزي: نوع التركة
+            {
+                'id': 'inheritance_type',
+                'text': "ما هو نوع التركة؟",
+                'options': [
+                    { 'text': "عفش/موجودات", 'value': "عفش" },
+                    { 'text': "مالية", 'value': "مالية" },
+                    { 'text': "عقارية", 'value': "عقارية" }
+                ],
+                'next_question': 'branch_on_inheritance_type'
+            },
+            // السؤال لـ عفش: الرضا
+            {
+                'id': 'consent',
+                'text': "هل يوجد رضا بين الأطراف؟",
+                'options': [
+                    { 'text': "نعم", 'value': "نعم" },
+                    { 'text': "لا", 'value': "لا" }
+                ],
+                'next_question': 'END'
+            },
+            // السؤال لـ عقارية: نوع الأرض
+            {
+                'id': 'land_type',
+                'text': "هل هي ملك أم أميري؟",
+                'options': [
+                    { 'text': "ملك", 'value': "ملك" },
+                    { 'text': "أميري", 'value': "أميري" }
+                ],
+                'next_question': 'branch_on_land_type'
+            },
+            // السؤال لـ ملك: جنس المتوفى
+            {
+                'id': 'deceased_gender',
+                'text': "هل المتوفى ذكر أم أنثى؟",
+                'options': [
+                    { 'text': "ذكر", 'value': "ذكر" },
+                    { 'text': "أنثى", 'value': "أنثى" }
+                ],
+                'next_question': 'branch_on_gender'
+            },
+            // ========== أسئلة مسار الذكر ==========
+            {
+                'id': 'has_heirs',
+                'text': "هل يوجد من يرثه؟",
+                'options': [
+                    { 'text': "نعم", 'value': "نعم" },
+                    { 'text': "لا", 'value': "لا" }
+                ],
+                'next_question': 'branch_on_has_heirs_male'
+            },
+            {
+                'id': 'has_children',
+                'text': "هل لديه أولاد؟",
+                'options': [
+                    { 'text': "نعم", 'value': "نعم" },
+                    { 'text': "لا", 'value': "لا" }
+                ],
+                'next_question': 'branch_on_has_children_male'
+            },
+            {
+                'id': 'has_both_genders',
+                'text': "هل لديه ذكور و إناث؟",
+                'options': [
+                    { 'text': "نعم", 'value': "نعم" },
+                    { 'text': "لا", 'value': "لا" }
+                ],
+                'next_question': 'branch_on_both_genders_male'
+            },
+            {
+                'id': 'has_males_only',
+                'text': "هل لديه ذكور فقط؟",
+                'options': [
+                    { 'text': "نعم", 'value': "نعم" },
+                    { 'text': "لا", 'value': "لا" }
+                ],
+                'next_question': 'branch_on_males_only_male'
+            },
+            {
+                'id': 'has_multiple_females',
+                'text': "هل لديه عدة إناث؟",
+                'options': [
+                    { 'text': "نعم", 'value': "نعم" },
+                    { 'text': "لا", 'value': "لا" }
+                ],
+                'next_question': 'branch_on_multiple_females_male'
+            },
+            {
+                'id': 'has_wife',
+                'text': "هل لديه زوجة؟",
+                'options': [
+                    { 'text': "نعم", 'value': "نعم" },
+                    { 'text': "لا", 'value': "لا" }
+                ],
+                'next_question': 'branch_on_has_wife_male'
+            },
+            {
+                'id': 'has_siblings',
+                'text': "هل هو وحيد؟ (ليس لديه إخوة)",
+                'options': [
+                    { 'text': "نعم (وحيد - لا إخوة)", 'value': "نعم" },
+                    { 'text': "لا (لديه إخوة)", 'value': "لا" }
+                ],
+                'next_question': 'has_father'
+            },
+            {
+                'id': 'has_father',
+                'text': "هل يوجد أب؟",
+                'options': [
+                    { 'text': "نعم", 'value': "نعم" },
+                    { 'text': "لا", 'value': "لا" }
+                ],
+                'next_question': 'has_mother'
+            },
+            {
+                'id': 'has_mother',
+                'text': "هل يوجد أم؟",
+                'options': [
+                    { 'text': "نعم", 'value': "نعم" },
+                    { 'text': "لا", 'value': "لا" }
+                ],
+                'next_question': 'branch_after_mother_male'
+            },
+            // ========== أسئلة مسار الأنثى ==========
+            {
+                'id': 'has_heirs_female',
+                'text': "هل يوجد من يرثها؟",
+                'options': [
+                    { 'text': "نعم", 'value': "نعم" },
+                    { 'text': "لا", 'value': "لا" }
+                ],
+                'next_question': 'branch_on_has_heirs_female'
+            },
+            {
+                'id': 'has_children_female',
+                'text': "هل لديها أولاد؟",
+                'options': [
+                    { 'text': "نعم", 'value': "نعم" },
+                    { 'text': "لا", 'value': "لا" }
+                ],
+                'next_question': 'branch_on_has_children_female'
+            },
+            {
+                'id': 'has_both_genders_female',
+                'text': "هل لديها ذكور و إناث؟",
+                'options': [
+                    { 'text': "نعم", 'value': "نعم" },
+                    { 'text': "لا", 'value': "لا" }
+                ],
+                'next_question': 'branch_on_both_genders_female'
+            },
+            {
+                'id': 'has_males_only_female',
+                'text': "هل لديها ذكور فقط؟",
+                'options': [
+                    { 'text': "نعم", 'value': "نعم" },
+                    { 'text': "لا", 'value': "لا" }
+                ],
+                'next_question': 'branch_on_males_only_female'
+            },
+            {
+                'id': 'has_multiple_females_female',
+                'text': "هل لديها عدة إناث؟",
+                'options': [
+                    { 'text': "نعم", 'value': "نعم" },
+                    { 'text': "لا", 'value': "لا" }
+                ],
+                'next_question': 'branch_on_multiple_females_female'
+            },
+            {
+                'id': 'has_husband',
+                'text': "هل لديها زوج؟",
+                'options': [
+                    { 'text': "نعم", 'value': "نعم" },
+                    { 'text': "لا", 'value': "لا" }
+                ],
+                'next_question': 'branch_on_has_husband_female'
+            },
+            {
+                'id': 'has_siblings_female',
+                'text': "هل هي وحيدة؟ (ليس لديها إخوة)",
+                'options': [
+                    { 'text': "نعم (وحيدة - لا إخوة)", 'value': "نعم" },
+                    { 'text': "لا (لديها إخوة)", 'value': "لا" }
+                ],
+                'next_question': 'has_father_female'
+            },
+            {
+                'id': 'has_father_female',
+                'text': "هل يوجد أب؟",
+                'options': [
+                    { 'text': "نعم", 'value': "نعم" },
+                    { 'text': "لا", 'value': "لا" }
+                ],
+                'next_question': 'has_mother_female'
+            },
+            {
+                'id': 'has_mother_female',
+                'text': "هل يوجد أم؟",
+                'options': [
+                    { 'text': "نعم", 'value': "نعم" },
+                    { 'text': "لا", 'value': "لا" }
+                ],
+                'next_question': 'branch_after_mother_female'
+            }
+        ];
+        
+        // ========== BRANCHING LOGIC FUNCTIONS ==========
+        function branch_on_religion(answer) {
+            return answer === 'نعم' ? 'inheritance_type' : 'sub_religion';
+        }
+        
+        function branch_on_sub_religion(answer) {
+            return answer === 'درزي' ? 'inheritance_type' : 'END';
+        }
+        
+        function branch_on_inheritance_type(answer) {
+            const mapping = {
+                'عفش': 'consent',
+                'مالية': 'END',
+                'عقارية': 'land_type'
+            };
+            return mapping[answer] || 'END';
+        }
+        
+        function branch_on_land_type(answer) {
+            return answer === 'ملك' ? 'deceased_gender' : 'END';
+        }
+        
+        function branch_on_gender(answer) {
+            return answer === 'ذكر' ? 'has_heirs' : 'has_heirs_female';
+        }
+        
+        // ========== دوال الفرعية للذكر ==========
+        function branch_on_has_heirs_male(answer) {
+            return answer === 'نعم' ? 'has_children' : 'END';
+        }
+        
+        function branch_on_has_children_male(answer) {
+            if (answer === 'نعم') {
+                return 'has_both_genders';
+            } else {
+                return 'has_wife';
+            }
+        }
+        
+        function branch_on_both_genders_male(answer) {
+            return answer === 'نعم' ? 'has_father' : 'has_males_only';
+        }
+        
+        function branch_on_males_only_male(answer) {
+            return answer === 'نعم' ? 'has_father' : 'has_multiple_females';
+        }
+        
+        function branch_on_multiple_females_male(answer) {
+            return 'has_father'; // لابنة واحدة أو عدة إناث
+        }
+        
+        function branch_on_has_wife_male(answer) {
+            if (getAnswer('has_children') === 'نعم') {
+                return 'END';
+            } else {
+                return 'has_siblings';
+            }
+        }
+        
+        function branch_after_mother_male(answer) {
+            if (getAnswer('has_children') === 'نعم') {
+                return 'has_wife';
+            } else {
+                return 'END';
+            }
+        }
+        
+        // ========== دوال الفرعية للأنثى ==========
+        function branch_on_has_heirs_female(answer) {
+            return answer === 'نعم' ? 'has_children_female' : 'END';
+        }
+        
+        function branch_on_has_children_female(answer) {
+            if (answer === 'نعم') {
+                return 'has_both_genders_female';
+            } else {
+                return 'has_husband';
+            }
+        }
+        
+        function branch_on_both_genders_female(answer) {
+            return answer === 'نعم' ? 'has_father_female' : 'has_males_only_female';
+        }
+        
+        function branch_on_males_only_female(answer) {
+            return answer === 'نعم' ? 'has_father_female' : 'has_multiple_females_female';
+        }
+        
+        function branch_on_multiple_females_female(answer) {
+            return 'has_father_female'; // لابنة واحدة أو عدة إناث
+        }
+        
+        function branch_on_has_husband_female(answer) {
+            if (getAnswer('has_children_female') === 'نعم') {
+                return 'END';
+            } else {
+                return 'has_siblings_female';
+            }
+        }
+        
+        function branch_after_mother_female(answer) {
+            if (getAnswer('has_children_female') === 'نعم') {
+                return 'has_husband';
+            } else {
+                return 'END';
+            }
+        }
+        
+        // ========== STATE MANAGEMENT ==========
+        let currentQuestionIndex = 0;
+        let answers = {};
+        let questionHistory = [];
+        
+        // ========== DOM ELEMENTS ==========
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const questionBox = document.getElementById('questionBox');
+        const loadingBox = document.getElementById('loadingBox');
+        const resultsBox = document.getElementById('resultsBox');
+        const errorBox = document.getElementById('errorBox');
+        const statusDiv = document.getElementById('status');
+        const resultsList = document.getElementById('resultsList');
+        const answersList = document.getElementById('answersList');
+        const progressFill = document.getElementById('progressFill');
+        const questionCounter = document.getElementById('questionCounter');
+        const totalQuestionsSpan = document.getElementById('totalQuestions');
+        
+        // ========== HELPER FUNCTIONS ==========
+        function getAnswer(questionId) {
+            return answers[questionId];
+        }
+        
+        function findQuestionIndexById(questionId) {
+            return questions.findIndex(q => q.id === questionId);
+        }
+        
+        function showError(message) {
+            errorBox.textContent = message;
+            errorBox.style.display = 'block';
+        }
+        
+        function hideError() {
+            errorBox.style.display = 'none';
+        }
+        
+        // ========== MAIN FUNCTIONS ==========
+        window.onload = function() {
+            console.log("System initialized");
+            totalQuestionsSpan.textContent = questions.length;
+            showQuestion(0);
+            checkServerStatus();
+        };
+        
+        function showQuestion(index) {
+            console.log("Showing question", index, questions[index].id);
+            
+            if (index >= questions.length) {
+                submitAnswers();
+                return;
+            }
+            
+            const question = questions[index];
+            currentQuestionIndex = index;
+            questionText.textContent = question.text;
+            
+            // Update progress
+            const progress = ((index + 1) / questions.length) * 100;
+            progressFill.style.width = `${progress}%`;
+            questionCounter.innerHTML = `السؤال ${index + 1} من ${questions.length}`;
+            
+            // Clear previous options
+            optionsContainer.innerHTML = '';
+            
+            // Add new options
+            question.options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option.text;
+                button.onclick = function() {
+                    selectOption(question.id, option.value, button);
+                };
+                
+                // Mark as selected if already chosen
+                if (answers[question.id] === option.value) {
+                    button.classList.add('selected');
+                    nextBtn.disabled = false;
+                }
+                
+                optionsContainer.appendChild(button);
+            });
+            
+            // Update navigation buttons
+            prevBtn.disabled = (index === 0);
+            
+            // Update next button text based on next question
+            const nextAction = getNextQuestionId(question.id, answers[question.id]);
+            if (nextAction === 'END') {
+                nextBtn.textContent = 'الحصول على النصيحة';
+            } else {
+                nextBtn.textContent = 'التالي';
+            }
+            
+            // Enable next button if already answered this question
+            if (answers[question.id]) {
+                nextBtn.disabled = false;
+            } else {
+                nextBtn.disabled = true;
+            }
+            
+            // Show question box, hide others
+            questionBox.style.display = 'block';
+            loadingBox.style.display = 'none';
+            resultsBox.style.display = 'none';
+            hideError();
+            
+            // Track question history
+            if (!questionHistory.includes(question.id)) {
+                questionHistory.push(question.id);
+            }
+        }
+        
+        function getNextQuestionId(currentQuestionId, answer) {
+            const currentQuestion = questions.find(q => q.id === currentQuestionId);
+            if (!currentQuestion) return 'END';
+            
+            const nextQuestion = currentQuestion.next_question;
+            
+            if (nextQuestion === 'END') {
+                return 'END';
+            }
+            
+            // If it's a branching function, call it
+            if (typeof window[nextQuestion] === 'function') {
+                const nextId = window[nextQuestion](answer);
+                return nextId;
+            }
+            
+            // Otherwise it's a direct question ID
+            return nextQuestion;
+        }
+        
+        function selectOption(questionId, value, button) {
+            console.log("Selected:", questionId, value);
+            
+            // Remove selected class from all buttons
+            const buttons = optionsContainer.getElementsByClassName('option-btn');
+            for (let btn of buttons) {
+                btn.classList.remove('selected');
+            }
+            
+            // Add selected class to clicked button
+            button.classList.add('selected');
+            
+            // Save the answer
+            answers[questionId] = value;
+            
+            // Enable next button
+            nextBtn.disabled = false;
+            
+            // Update next button text
+            const nextAction = getNextQuestionId(questionId, value);
+            if (nextAction === 'END') {
+                nextBtn.textContent = 'الحصول على النصيحة';
+            } else {
+                nextBtn.textContent = 'التالي';
+            }
+        }
+        
+        function nextQuestion() {
+            const currentQuestionId = questions[currentQuestionIndex].id;
+            const answer = answers[currentQuestionId];
+            
+            if (!answer) {
+                showError('يرجى اختيار إجابة للمتابعة');
+                return;
+            }
+            
+            hideError();
+            
+            const nextQuestionId = getNextQuestionId(currentQuestionId, answer);
+            
+            if (nextQuestionId === 'END') {
+                submitAnswers();
+                return;
+            }
+            
+            const nextIndex = findQuestionIndexById(nextQuestionId);
+            
+            if (nextIndex !== -1) {
+                showQuestion(nextIndex);
+            } else {
+                // If not found, go to next sequential question
+                if (currentQuestionIndex < questions.length - 1) {
+                    showQuestion(currentQuestionIndex + 1);
+                } else {
+                    submitAnswers();
+                }
+            }
+        }
+        
+        function prevQuestion() {
+            if (questionHistory.length > 1) {
+                const prevQuestionId = questionHistory[questionHistory.length - 2];
+                const prevIndex = findQuestionIndexById(prevQuestionId);
+                
+                if (prevIndex !== -1) {
+                    // Remove current from history
+                    questionHistory.pop();
+                    showQuestion(prevIndex);
+                }
+            } else if (currentQuestionIndex > 0) {
+                showQuestion(currentQuestionIndex - 1);
+            }
+            hideError();
+        }
+        
+        async function submitAnswers() {
+            console.log("Submitting answers:", answers);
+            
+            // Show loading
+            questionBox.style.display = 'none';
+            loadingBox.style.display = 'block';
+            hideError();
+            
+            try {
+                // Prepare data - convert female path answers to match expert system
+                const requestData = {
+                    answers: answers
+                };
+                
+                console.log("Sending to API:", JSON.stringify(requestData, null, 2));
+                
+                // Send to API
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestData)
+                });
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`خطأ في السيرفر: ${response.status} - ${errorText}`);
+                }
+                
+                const data = await response.json();
+                console.log("Received from API:", data);
+                
+                // Show results
+                showResults(data);
+                
+            } catch (error) {
+                console.error("API Error:", error);
+                // Show error
+                loadingBox.style.display = 'none';
+                questionBox.style.display = 'block';
+                showError(`خطأ في الاتصال بالسيرفر: ${error.message}`);
+            }
+        }
+        
+        function showResults(data) {
+            // Hide loading, show results
+            loadingBox.style.display = 'none';
+            resultsBox.style.display = 'block';
+            
+            // Display answers summary
+            let answersHtml = '';
+            for (const [questionId, answer] of Object.entries(answers)) {
+                const question = questions.find(q => q.id === questionId);
+                const option = question?.options.find(o => o.value === answer);
+                if (question && option) {
+                    answersHtml += `<li><strong>${question.text}</strong>: ${option.text}</li>`;
+                }
+            }
+            answersList.innerHTML = answersHtml;
+            
+            // Display results
+            let resultsHtml = '';
+            
+            if (data.diagnosis && data.diagnosis.length > 0) {
+                data.diagnosis.forEach((item, index) => {
+                    resultsHtml += `
+                        <div class="result-item">
+                            <h3>نصيحة ${index + 1}</h3>
+                            <p>${item}</p>
+                        </div>
+                    `;
+                });
+            } else {
+                resultsHtml = `
+                    <div class="result-item">
+                        <h3>لا توجد نتائج</h3>
+                        <p>لم يتم العثور على نصيحة مناسبة للإجابات المقدمة.</p>
+                    </div>
+                `;
+            }
+            
+            resultsList.innerHTML = resultsHtml;
+        }
+        
+        function restart() {
+            currentQuestionIndex = 0;
+            answers = {};
+            questionHistory = [];
+            showQuestion(0);
+        }
+        
+        async function checkServerStatus() {
+            try {
+                const response = await fetch('http://127.0.0.1:8000/docs');
+                if (response.ok) {
+                    statusDiv.innerHTML = '✅ السيرفر يعمل - <a href="http://127.0.0.1:8000/docs" target="_blank">انقر لرؤية وثائق API</a>';
+                }
+            } catch (error) {
+                statusDiv.innerHTML = '❌ السيرفر غير متاح. تأكد من تشغيل: <code>uvicorn main:app --reload</code>';
+                statusDiv.className = 'status error';
+            }
+        }
+        
+        // ========== QUICK TEST FUNCTIONS ==========
+        function testMaleNoChildrenNoSiblings() {
+            answers = {
+                deceased_religion: 'نعم',
+                inheritance_type: 'عقارية',
+                land_type: 'ملك',
+                deceased_gender: 'ذكر',
+                has_heirs: 'نعم',
+                has_children: 'لا',
+                has_wife: 'نعم',
+                has_siblings: 'نعم', // وحيد = لا إخوة
+                has_father: 'نعم',
+                has_mother: 'نعم'
+            };
+            submitAnswers();
+        }
+        
+        function testMaleNoChildrenWithSiblings() {
+            answers = {
+                deceased_religion: 'نعم',
+                inheritance_type: 'عقارية',
+                land_type: 'ملك',
+                deceased_gender: 'ذكر',
+                has_heirs: 'نعم',
+                has_children: 'لا',
+                has_wife: 'نعم',
+                has_siblings: 'لا', // ليس وحيداً = لديه إخوة
+                has_father: 'نعم',
+                has_mother: 'نعم'
+            };
+            submitAnswers();
+        }
+        
+        function testFemaleNoChildrenNoSiblings() {
+            answers = {
+                deceased_religion: 'نعم',
+                inheritance_type: 'عقارية',
+                land_type: 'ملك',
+                deceased_gender: 'أنثى',
+                has_heirs_female: 'نعم',
+                has_children_female: 'لا',
+                has_husband: 'نعم',
+                has_siblings_female: 'نعم', // وحيدة = لا إخوة
+                has_father_female: 'نعم',
+                has_mother_female: 'نعم'
+            };
+            submitAnswers();
+        }
+        
+        function testFemaleNoChildrenWithSiblings() {
+            answers = {
+                deceased_religion: 'نعم',
+                inheritance_type: 'عقارية',
+                land_type: 'ملك',
+                deceased_gender: 'أنثى',
+                has_heirs_female: 'نعم',
+                has_children_female: 'لا',
+                has_husband: 'نعم',
+                has_siblings_female: 'لا', // ليست وحيدة = لديها إخوة
+                has_father_female: 'نعم',
+                has_mother_female: 'نعم'
+            };
+            submitAnswers();
+        }
+    </script>
+</body>
+</html>

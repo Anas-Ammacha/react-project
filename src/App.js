@@ -3,14 +3,20 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import LoginPage from './components/LoginPage';
 import LawyerProfile from './components/LawyerProfile';
 import AddClient from './components/AddClient';
+import AddCase from './components/AddCase';
 import Calendar from './components/Calendar';
 import AddSession from './components/AddSession';
 import LatestIssues from './components/LatestIssues';
 import LatestClients from './components/LatestClients';
+import Admin from './components/Admin';  
+import ChatBot from './components/ChatBot';
+import InheritanceSystem from './components/InheritanceSystem';
+import TemplateGenerator from './components/TemplateGenerator';
 import './App.css';
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [userRole, setUserRole] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -24,27 +30,46 @@ function App() {
       });
     }
 
-    // Check if user is already authenticated or coming from home page
+    // Check if user is already authenticated (must have valid token)
     const authStatus = localStorage.getItem('isAuthenticated');
-    const skipLogin = localStorage.getItem('skipLogin');
+    const storedRole = localStorage.getItem('userRole');
+    const token = localStorage.getItem('token');
     
-    if (authStatus === 'true' || skipLogin === 'true') {
+    // Only authenticate if user has a valid token
+    if (authStatus === 'true' && token) {
       setIsAuthenticated(true);
-      // Clear the skipLogin flag after using it
+      setUserRole(storedRole);
+    } else {
+      // Clear any stale auth data
+      localStorage.removeItem('isAuthenticated');
       localStorage.removeItem('skipLogin');
     }
     
     setLoading(false);
   }, []);
 
-  const handleLogin = () => {
+  const handleLogin = (role) => {
     setIsAuthenticated(true);
+    setUserRole(role);
     localStorage.setItem('isAuthenticated', 'true');
   };
 
   const handleLogout = () => {
     setIsAuthenticated(false);
+    setUserRole(null);
     localStorage.removeItem('isAuthenticated');
+    localStorage.removeItem('userRole');
+    localStorage.removeItem('token');
+    localStorage.removeItem('userInfo');
+    localStorage.removeItem('userEmail');
+  };
+
+  // Determine default route based on role
+  const getDefaultRoute = () => {
+    if (userRole === 'Admin') {
+      return '/admin';
+    }
+    return '/profile';
   };
 
   if (loading) {
@@ -66,7 +91,7 @@ function App() {
             element={
               !isAuthenticated ? 
               <LoginPage onLogin={handleLogin} /> : 
-              <Navigate to="/profile" replace />
+              <Navigate to={getDefaultRoute()} replace />
             } 
           />
           <Route 
@@ -82,6 +107,14 @@ function App() {
             element={
               isAuthenticated ? 
               <AddClient /> : 
+              <Navigate to="/login" replace />
+            } 
+          />
+          <Route 
+            path="/add-case" 
+            element={
+              isAuthenticated ? 
+              <AddCase /> : 
               <Navigate to="/login" replace />
             } 
           />
@@ -118,8 +151,48 @@ function App() {
             } 
           />
           <Route 
+            path="/admin" 
+            element={
+              isAuthenticated ? 
+              <Admin /> : 
+              <Navigate to="/login" replace />
+            } 
+          />
+          <Route 
+            path="/chatbot" 
+            element={
+              isAuthenticated ? 
+              <ChatBot /> : 
+              <Navigate to="/login" replace />
+            } 
+          />
+          <Route 
+            path="/inheritance-system" 
+            element={
+              isAuthenticated ? 
+              <InheritanceSystem /> : 
+              <Navigate to="/login" replace />
+            } 
+          />
+          <Route 
+            path="/template-generator" 
+            element={
+              isAuthenticated ? 
+              <TemplateGenerator /> : 
+              <Navigate to="/login" replace />
+            } 
+          />
+          <Route 
+            path="/template-generator/:templateId" 
+            element={
+              isAuthenticated ? 
+              <TemplateGenerator /> : 
+              <Navigate to="/login" replace />
+            } 
+          />
+          <Route 
             path="/" 
-            element={<Navigate to={isAuthenticated ? "/profile" : "/login"} replace />} 
+            element={<Navigate to={isAuthenticated ? getDefaultRoute() : "/login"} replace />} 
           />
         </Routes>
       </Router>
